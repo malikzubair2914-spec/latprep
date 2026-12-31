@@ -8,7 +8,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
 
 # Deploy previews + branch deploys. Set the production branch in the Netlify UI
 # (Site configuration → Build & deploy → Branches) to avoid duplicate deploys
