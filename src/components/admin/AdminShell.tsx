@@ -161,7 +161,7 @@ function Shell({ section }: { section: AdminSection }) {
                 </a>
               ))}
             </nav>
-                        <a
+            <a
               href="/dashboard"
               className="mt-2 flex items-center gap-2.5 border-t border-[var(--border)] px-3 pb-1 pt-3 text-sm font-semibold hover:underline"
             >
@@ -259,9 +259,39 @@ function useLocalList<T>(key: string, seed: T[]) {
   return [items, persist] as const;
 }
 
+/* Database rows use snake_case column names. */
+function fromRow(r: any): EditableQuestion {
+  return {
+    id: r.id,
+    subjectId: r.subject_id,
+    chapterId: r.chapter_id ?? undefined,
+    topicId: r.topic_id ?? undefined,
+    difficulty: r.difficulty,
+    statement: r.statement,
+    options: r.options,
+    correctIndex: r.correct_index,
+    explanation: r.explanation ?? '',
+  };
+}
+
+function toRow(q: EditableQuestion) {
+  return {
+    id: q.id,
+    subject_id: q.subjectId,
+    // Left out when unknown, so an update or CSV import keeps the stored link.
+    ...(q.chapterId ? { chapter_id: q.chapterId } : {}),
+    ...(q.topicId ? { topic_id: q.topicId } : {}),
+    difficulty: q.difficulty,
+    statement: q.statement,
+    options: q.options,
+    correct_index: q.correctIndex,
+    explanation: q.explanation,
+  };
+}
+
 function QuestionsAdmin() {
   const { toast } = useToast();
-  const [items, setItems] = useLocalList<EditableQuestion>('questions', questions);
+  const [items, setItems] = useLocalList<EditableQuestion>('questions', supabase ? [] : questions);
   const [q, setQ] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [editing, setEditing] = useState<EditableQuestion | null>(null);
@@ -276,16 +306,54 @@ function QuestionsAdmin() {
     [items, q, subjectFilter],
   );
 
-  function save() {
+  // With Supabase connected, the database is the source of truth.
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    void supabase
+      .from('questions')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) toast({ title: `Could not load questions: ${error.message}`, tone: 'warning' });
+        else setItems((data ?? []).map(fromRow));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function store(list: EditableQuestion[]) {
+    if (!supabase) return true;
+    const { error } = await supabase.from('questions').upsert(list.map(toRow), { defaultToNull: false });
+    if (error) toast({ title: `Not saved: ${error.message}`, tone: 'warning' });
+    return !error;
+  }
+
+  async function save() {
     if (!editing) return;
+    if (!editing.statement.trim() || editing.options.some((o) => !o.trim())) {
+      toast({ title: 'Fill in the question and all four options', tone: 'warning' });
+      return;
+    }
     const exists = items.some((i) => i.id === editing.id);
+    if (!(await store([editing]))) return;
     const next = exists ? items.map((i) => (i.id === editing.id ? editing : i)) : [editing, ...items];
     setItems(next);
     setEditing(null);
     toast({ title: exists ? 'Question updated' : 'Question added', tone: 'success' });
   }
 
-  function remove(id: string) {
+  async function remove(id: string) {
+    if (!window.confirm('Delete this question permanently?')) return;
+    if (supabase) {
+      const { error } = await supabase.from('questions').delete().eq('id', id);
+      if (error) {
+        toast({ title: `Not deleted: ${error.message}`, tone: 'warning' });
+        return;
+      }
+    }
     setItems(items.filter((i) => i.id !== id));
     toast({ title: 'Question deleted', tone: 'info' });
   }
@@ -308,7 +376,7 @@ function QuestionsAdmin() {
 
   function importCsv(file: File) {
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const text = String(reader.result);
       const lines = text.split(/\r?\n/).filter(Boolean);
       const imported: EditableQuestion[] = [];
@@ -326,7 +394,8 @@ function QuestionsAdmin() {
         });
       }
       if (imported.length) {
-        setItems([...imported, ...items]);
+        if (!(await store(imported))) return;
+        setItems([...imported, ...items.filter((i) => !imported.some((n) => n.id === i.id))]);
         toast({ title: `${imported.length} questions imported`, tone: 'success' });
       } else {
         toast({ title: 'No valid rows found', tone: 'warning' });
@@ -424,7 +493,7 @@ function QuestionsAdmin() {
       <Modal
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
-        title={editing && questions.some((q) => q.id === editing.id) ? 'Edit question' : 'New question'}
+        title={editing && items.some((i) => i.id === editing.id) ? 'Edit question' : 'New question'}
         size="lg"
         footer={
           <>
