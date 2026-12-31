@@ -161,6 +161,13 @@ function Shell({ section }: { section: AdminSection }) {
                 </a>
               ))}
             </nav>
+                        <a
+              href="/dashboard"
+              className="mt-2 flex items-center gap-2.5 border-t border-[var(--border)] px-3 pb-1 pt-3 text-sm font-semibold hover:underline"
+            >
+              <LayoutDashboard className="size-4" />
+              Student dashboard
+            </a>
           </CardBody>
         </Card>
 
