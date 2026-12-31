@@ -57,7 +57,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              'relative z-10 w-full rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lift)] sm:rounded-2xl',
+              'relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lift)] sm:rounded-2xl',
               width,
             )}
           >
