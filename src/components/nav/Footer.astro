@@ -1,0 +1,69 @@
+---
+import Logo from '@/components/ui/Logo.tsx';
+import { footerGroups } from '@/lib/nav';
+import { brand } from '@/lib/brand';
+import { Facebook, Instagram, Youtube, Twitter, Mail, MapPin } from 'lucide-react';
+
+const year = new Date().getFullYear();
+const socials = [
+  { href: brand.social.facebook, icon: Facebook, label: 'Facebook' },
+  { href: brand.social.instagram, icon: Instagram, label: 'Instagram' },
+  { href: brand.social.youtube, icon: Youtube, label: 'YouTube' },
+  { href: brand.social.x, icon: Twitter, label: 'X' },
+];
+---
+
+<footer class="mt-24 border-t border-[var(--border)] bg-[var(--surface)]">
+  <div class="container-page grid gap-10 py-14 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="max-w-sm">
+      <Logo />
+      <p class="mt-4 text-sm text-muted">
+        {brand.positioning}. Learn every subject, practise topic-wise MCQs, sit full mock exams and track your progress
+        — all in one place.
+      </p>
+      <div class="mt-5 space-y-2 text-sm text-muted">
+        <p class="flex items-center gap-2"><Mail class="size-4" /> {brand.contactEmail}</p>
+        <p class="flex items-center gap-2"><MapPin class="size-4" /> {brand.address}</p>
+      </div>
+      <div class="mt-5 flex gap-2">
+        {
+          socials.map((s) => (
+            <a
+              href={s.href}
+              aria-label={s.label}
+              class="inline-flex size-9 items-center justify-center rounded-full border border-[var(--border)] text-[color:var(--text-muted)] transition hover:border-brand-500 hover:text-brand-600"
+            >
+              <s.icon class="size-4" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    {
+      footerGroups.map((group) => (
+        <div>
+          <h3 class="text-sm font-bold">{group.title}</h3>
+          <ul class="mt-4 space-y-2.5">
+            {group.links.map((l) => (
+              <li>
+                <a href={l.href} class="text-sm text-muted transition hover:text-brand-600">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="border-t border-[var(--border)]">
+    <div class="container-page flex flex-col items-center justify-between gap-3 py-6 text-xs text-muted sm:flex-row">
+      <p>© {year} {brand.name}. All rights reserved.</p>
+      <p class="text-center sm:text-right">
+        Not affiliated with HEC. Always verify official LAT syllabus, dates and rules on the HEC website.
+      </p>
+    </div>
+  </div>
+</footer>

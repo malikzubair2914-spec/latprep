@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuthForm from '@/components/auth/AuthForm';
+import { brand } from '@/lib/brand';
+import { legalImages } from '@/lib/images';
+---
+
+<BaseLayout
+  title="Log in to LATPrep"
+  description="Log in to continue your LAT preparation: track progress, resume lessons and review your mock exam analytics."
+  path="/login"
+  noindex={true}
+>
+  <section class="relative overflow-hidden bg-ink-950">
+    <img
+      src={legalImages.lawLibrary}
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 size-full object-cover opacity-30"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-ink-950 via-ink-950/92 to-pine-700/85"></div>
+    <div class="pointer-events-none absolute -right-20 top-10 size-72 rounded-full bg-brand-500/20 blur-3xl animate-glow"></div>
+
+    <div class="container-page relative grid gap-10 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+      <div class="card-premium mx-auto w-full max-w-md p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-600 dark:text-gold-400">Welcome back</p>
+        <h1 class="mt-2 text-2xl font-extrabold">Log in to LATPrep</h1>
+        <p class="mt-1 text-sm text-muted">Log in to continue your preparation.</p>
+        <div class="mt-6">
+          <AuthForm client:load mode="login" />
+        </div>
+        <p class="mt-6 text-sm text-muted">
+          New here? <a href="/register" class="font-semibold text-brand-600 dark:text-brand-400">Create a free account</a>
+        </p>
+      </div>
+
+      <div class="hidden text-white lg:block">
+        <h2 class="text-3xl font-extrabold">Your progress, <span class="text-gold-gradient">saved</span></h2>
+        <p class="mt-3 max-w-md text-ink-100">
+          Sign in to keep your lesson completions, practice history, revision queue, streaks and badges across visits.
+        </p>
+        <p class="glass-dark mt-6 max-w-md rounded-2xl p-5 text-sm">
+          <strong class="text-white">Demo accounts:</strong><br />
+          Student — student@latprep.pk / Student@12345<br />
+          Admin — admin@latprep.pk / Admin@12345
+        </p>
+        <p class="mt-4 text-xs text-ink-200">{brand.positioning}.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Dashboard from '@/components/dashboard/Dashboard';
+---
+
+<BaseLayout
+  title="My Dashboard — LATPrep"
+  description="Your LAT preparation dashboard: accuracy, subject breakdown, continue learning, revision queue, streaks and badges."
+  path="/dashboard"
+  noindex={true}
+>
+  <section class="relative overflow-hidden border-b border-ink-800 bg-legal text-white">
+    <div class="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand-500/20 blur-3xl animate-glow"></div>
+    <div class="container-page relative py-10">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-400">Your workspace</p>
+      <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">My Dashboard</h1>
+      <div class="rule-gold mt-4"></div>
+      <p class="mt-3 max-w-2xl text-ink-100">
+        Track accuracy, resume lessons, clear your revision queue and watch your streaks and badges grow.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-page py-10">
+    <Dashboard client:load />
+  </section>
+</BaseLayout>

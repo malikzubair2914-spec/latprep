@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import ExamRunner from '@/components/quiz/ExamRunner';
+import { weekendChallenges } from '@/lib/data/badges';
+import { Clock, Flame, ListChecks, Trophy } from 'lucide-react';
+
+const challenge = weekendChallenges[0];
+---
+
+<BaseLayout
+  title="LAT Weekend Challenge — Weekly Timed Test"
+  description="Join the weekly LAT weekend challenge: a timed mixed-subject test with a live-style ranking that resets every week."
+  path="/weekend-challenge"
+>
+  <PageHero
+    eyebrow="Weekend challenge"
+    title="This week's timed challenge"
+    description="A fresh mixed-subject sprint every weekend. Compete for accuracy, speed and the Weekend Warrior badge."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Weekend Challenge' }]}
+  />
+
+  <section class="container-page py-12">
+    <div class="mx-auto max-w-3xl space-y-6">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <span class="inline-flex items-center gap-2 rounded-full bg-red-500/10 px-3 py-1 text-xs font-bold text-red-600 dark:text-red-400">
+          <Flame class="size-3.5" /> Live challenge
+        </span>
+        <h2 class="mt-4 text-2xl font-bold">{challenge.title}</h2>
+        <p class="mt-2 text-muted">{challenge.description}</p>
+        <div class="mt-5 flex flex-wrap gap-4 text-sm text-muted">
+          <span class="inline-flex items-center gap-1.5"><ListChecks class="size-4" /> {challenge.questionIds.length} questions</span>
+          <span class="inline-flex items-center gap-1.5"><Clock class="size-4" /> {challenge.durationMinutes} min</span>
+          <span class="inline-flex items-center gap-1.5"><Trophy class="size-4" /> {challenge.weekStart} – {challenge.weekEnd}</span>
+        </div>
+        {challenge.prize && <p class="mt-4 rounded-xl bg-gold-500/10 p-3 text-sm text-gold-800 dark:text-gold-300">{challenge.prize}</p>}
+      </div>
+
+      <ExamRunner
+        client:load
+        title={challenge.title}
+        questionIds={challenge.questionIds}
+        durationMinutes={challenge.durationMinutes}
+        backHref="/weekend-challenge"
+        mode="weekend"
+      />
+    </div>
+  </section>
+</BaseLayout>

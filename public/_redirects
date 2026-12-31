@@ -1,0 +1,7 @@
+# ─────────────────────────────────────────────────────────────
+# _redirects — works on BOTH Netlify and Cloudflare Pages.
+# The site is static multi-page (build.format = "directory"), so no SPA
+# fallback is needed. Astro emits /404.html for unknown routes on both hosts.
+# Add canonical host redirects here if you later want www → apex, e.g.:
+#   https://www.latprep.pk/*   https://latprep.pk/:splat   301!
+# ─────────────────────────────────────────────────────────────

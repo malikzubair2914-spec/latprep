@@ -1,0 +1,15 @@
+# ─────────────────────────────────────────────────────────────
+# Cloudflare Pages configuration — LATPrep
+# Used by `wrangler pages deploy` / `wrangler pages dev`.
+# Git-integrated Pages builds read these settings from the dashboard instead.
+# ─────────────────────────────────────────────────────────────
+
+name = "latprep"
+compatibility_date = "2025-01-01"
+# Static Astro output — no worker runtime required.
+pages_build_output_dir = "dist"
+
+# Security + cache headers are declared in public/_headers (shared with Netlify).
+# To deploy manually:
+#   npm run build
+#   npx wrangler pages deploy dist --project-name latprep

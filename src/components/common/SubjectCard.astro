@@ -1,0 +1,49 @@
+---
+import SubjectIcon from './SubjectIcon.astro';
+import { ArrowRight, BookText, ListChecks } from 'lucide-react';
+
+interface Props {
+  subject: {
+    slug: string;
+    name: string;
+    marks: number;
+    accent: string;
+    icon: string;
+    tagline: string;
+    description: string;
+  };
+  lessonCount?: number;
+  questionCount?: number;
+}
+
+const { subject, lessonCount = 0, questionCount = 0 } = Astro.props;
+const accentBg: Record<string, string> = {
+  brand: 'bg-brand-500/12 text-brand-600 dark:text-brand-400',
+  gold: 'bg-gold-500/15 text-gold-700 dark:text-gold-400',
+  pine: 'bg-pine-500/12 text-pine-500 dark:text-ink-200',
+};
+const accent = accentBg[subject.accent] ?? accentBg.brand;
+---
+
+<a
+  href={`/learn/${subject.slug}`}
+  class="card-premium group flex flex-col p-6"
+>
+  <div class="flex items-start justify-between">
+    <span class:list={['inline-flex size-12 items-center justify-center rounded-xl ring-1 ring-inset ring-black/5 transition group-hover:scale-105', accent]}>
+      <SubjectIcon name={subject.icon} class="size-6" />
+    </span>
+    <span class="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-700 ring-1 ring-inset ring-gold-500/25 dark:text-gold-300">{subject.marks} marks</span>
+  </div>
+  <h3 class="mt-4 text-lg font-bold transition group-hover:text-brand-600 dark:group-hover:text-brand-400">{subject.name}</h3>
+  <p class="mt-1 text-sm text-muted">{subject.description}</p>
+  <div class="mt-5 flex items-center gap-4 text-xs text-muted">
+    <span class="inline-flex items-center gap-1.5"><BookText class="size-4" /> {lessonCount} lessons</span>
+    <span class="inline-flex items-center gap-1.5"><ListChecks class="size-4" /> {questionCount} MCQs</span>
+  </div>
+  <span
+    class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition group-hover:gap-2 dark:text-brand-400"
+  >
+    Start learning <ArrowRight class="size-4" />
+  </span>
+</a>

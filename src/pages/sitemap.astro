@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { allRoutes, footerGroups } from '@/lib/nav';
+---
+
+<BaseLayout
+  title="Sitemap"
+  description="An index of every page on LATPrep — lessons, practice, mock exams, past papers, essays, updates and more."
+  path="/sitemap"
+>
+  <PageHero
+    eyebrow="Navigation"
+    title="Sitemap"
+    description="Every page on the platform, organised for quick access."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Sitemap' }]}
+  />
+  <section class="container-page grid gap-8 py-14 md:grid-cols-3">
+    {
+      footerGroups.map((g) => (
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wide text-muted">{g.title}</h2>
+          <ul class="mt-4 space-y-2.5">
+            {g.links.map((l) => (
+              <li><a href={l.href} class="text-sm text-muted transition hover:text-brand-600">{l.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+    <div class="md:col-span-3">
+      <h2 class="text-sm font-bold uppercase tracking-wide text-muted">All pages</h2>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {allRoutes.map((r) => (
+          <li><a href={r.href} class="rounded-full border border-[var(--border)] px-3 py-1 text-sm transition hover:border-brand-500/50 hover:text-brand-600">{r.label}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

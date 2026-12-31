@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdminShell from '@/components/admin/AdminShell';
+import type { AdminSection } from '@/components/admin/AdminShell';
+import { ShieldCheck } from 'lucide-react';
+
+export function getStaticPaths() {
+  const sections: AdminSection[] = [
+    'questions',
+    'subjects',
+    'lessons',
+    'papers',
+    'written',
+    'updates',
+    'badges',
+    'faqs',
+    'users',
+    'enquiries',
+    'settings',
+  ];
+  return sections.map((section) => ({ params: { section } }));
+}
+
+const { section } = Astro.params as { section: AdminSection };
+---
+
+<BaseLayout
+  title="Admin Panel — LATPrep"
+  description="Administrator control panel."
+  path={`/admin/${section}`}
+  noindex={true}
+  bare={true}
+>
+  <section class="relative overflow-hidden border-b border-ink-800 bg-legal text-white">
+    <div class="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-gold-500/15 blur-3xl animate-glow"></div>
+    <div class="container-page relative flex items-center gap-3 py-6">
+      <span class="inline-flex size-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+        <ShieldCheck class="size-5 text-gold-400" />
+      </span>
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-400">LATPrep Console</p>
+        <h1 class="text-xl font-extrabold capitalize">{section}</h1>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page py-8">
+    <AdminShell client:load section={section} />
+  </div>
+</BaseLayout>

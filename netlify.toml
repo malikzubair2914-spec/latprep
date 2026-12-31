@@ -1,0 +1,23 @@
+# ─────────────────────────────────────────────────────────────
+# Netlify deployment configuration — LATPrep
+# Same static `dist/` artifact as Cloudflare Pages.
+# ─────────────────────────────────────────────────────────────
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Deploy previews + branch deploys. Set the production branch in the Netlify UI
+# (Site configuration → Build & deploy → Branches) to avoid duplicate deploys
+# if you also connect Cloudflare.
+[context.production]
+  command = "npm run build"
+
+[context.deploy-preview]
+  command = "npm run build"
+
+# Security + cache headers are declared in public/_headers (shared with
+# Cloudflare Pages) — no duplication needed here.

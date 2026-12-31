@@ -1,0 +1,93 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonBlocks from '@/components/lesson/LessonBlocks.astro';
+import LessonActions from '@/components/lesson/LessonActions';
+import { lessons, getLessonBySlug, getAdjacentLessons } from '@/lib/data/lessons';
+import { subjects } from '@/lib/data/subjects';
+import { getChaptersBySubject } from '@/lib/data/curriculum';
+import { getQuestionsBySubject } from '@/lib/data/questions';
+import { ArrowLeft, ArrowRight, Clock, ListChecks } from 'lucide-react';
+
+export function getStaticPaths() {
+  return lessons.map((l) => ({ params: { slug: l.slug } }));
+}
+
+const { slug } = Astro.params;
+const lesson = getLessonBySlug(slug!);
+if (!lesson) return Astro.redirect('/learn');
+
+const subject = subjects.find((s) => s.id === lesson.subjectId)!;
+const chapter = getChaptersBySubject(lesson.subjectId).find((c) => c.id === lesson.chapterId);
+const { prev, next } = getAdjacentLessons(lesson);
+const practiceCount = Math.min(10, getQuestionsBySubject(lesson.subjectId).length);
+---
+
+<BaseLayout
+  title={`${lesson.title} — ${subject.name} Notes`}
+  description={lesson.summary}
+  path={`/learn/lesson/${lesson.slug}`}
+>
+  <div class="border-b border-[var(--border)] bg-[var(--surface)]">
+    <div class="container-page flex flex-wrap items-center gap-2 py-4 text-xs text-muted">
+      <a href="/learn" class="hover:text-brand-600">Learn</a>
+      <span>/</span>
+      <a href={`/learn/${subject.slug}`} class="hover:text-brand-600">{subject.name}</a>
+      <span>/</span>
+      <span class="text-[color:var(--text)]">{chapter?.title}</span>
+    </div>
+  </div>
+
+  <article class="container-page grid gap-10 py-12 lg:grid-cols-[1fr_300px]">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">{subject.name}</p>
+      <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">{lesson.title}</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-muted">
+        <span class="inline-flex items-center gap-1.5"><Clock class="size-4" /> {lesson.estMinutes} min read</span>
+        <span class="inline-flex items-center gap-1.5"><ListChecks class="size-4" /> {chapter?.title}</span>
+      </div>
+
+      <div class="mt-6">
+        <LessonActions client:load lessonId={lesson.id} lessonSlug={lesson.slug} estMinutes={lesson.estMinutes} pdfUrl={lesson.pdfUrl} />
+      </div>
+
+      <div class="mt-8">
+        <LessonBlocks blocks={lesson.blocks} />
+      </div>
+
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6">
+        {
+          prev ? (
+            <a href={`/learn/lesson/${prev.slug}`} class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:gap-3 dark:text-brand-400">
+              <ArrowLeft class="size-4" /> {prev.title}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a href={`/learn/lesson/${next.slug}`} class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:gap-3 dark:text-brand-400">
+              {next.title} <ArrowRight class="size-4" />
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </div>
+    </div>
+
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <h2 class="font-bold">Ready to practise?</h2>
+        <p class="mt-1 text-sm text-muted">Test your recall with {practiceCount} {subject.name} MCQs and an instant explanation for every answer.</p>
+        <a href="/practice" class="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600">
+          Start practice <ArrowRight class="size-4" />
+        </a>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-5 text-sm text-muted">
+        <p class="font-semibold text-[color:var(--text)]">Study tip</p>
+        <p class="mt-2">Mark this lesson complete, then immediately attempt practice questions on the same topic. The gap between reading and recall is where marks are won.</p>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

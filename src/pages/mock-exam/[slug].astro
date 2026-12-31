@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import ExamRunner from '@/components/quiz/ExamRunner';
+import { mockExams, getMockExamBySlug } from '@/lib/data/mock';
+import { subjects } from '@/lib/data/subjects';
+
+export function getStaticPaths() {
+  return mockExams.map((m) => ({ params: { slug: m.slug } }));
+}
+
+const { slug } = Astro.params;
+const mock = getMockExamBySlug(slug!);
+if (!mock) return Astro.redirect('/mock-exam');
+
+const subjectName = (id: string) => subjects.find((s) => s.id === id)?.name ?? id;
+---
+
+<BaseLayout
+  title={`${mock.title} — Free LAT Mock Test`}
+  description={`${mock.description} ${mock.questionIds.length} questions in ${mock.durationMinutes} minutes with full analytics.`}
+  path={`/mock-exam/${mock.slug}`}
+>
+  <PageHero
+    eyebrow="Mock exam"
+    title={mock.title}
+    description={mock.description}
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Mock Exam', href: '/mock-exam' }, { label: mock.title }]}
+  />
+  <section class="container-page py-12">
+    <div class="mx-auto max-w-3xl">
+      <div class="mb-6 flex flex-wrap gap-2 text-xs">
+        {mock.blueprint.map((b) => (
+          <span class="rounded-full bg-[var(--surface-muted)] px-3 py-1 font-medium">{subjectName(b.subjectId)} · {b.count}</span>
+        ))}
+      </div>
+      <ExamRunner
+        client:load
+        title={mock.title}
+        questionIds={mock.questionIds}
+        durationMinutes={mock.durationMinutes}
+        totalMarks={mock.totalMarks}
+        backHref="/mock-exam"
+        mode="mock"
+      />
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,100 @@
+---
+/**
+ * Base layout — SEO head, theme bootstrap, announcement ticker, header, footer.
+ */
+import '@/styles/global.css';
+import SEO from '@/components/SEO.astro';
+import Header from '@/components/nav/Header.tsx';
+import Footer from '@/components/nav/Footer.astro';
+import AnnouncementTicker from '@/components/nav/AnnouncementTicker.astro';
+import { brand } from '@/lib/brand';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  keywords?: string[];
+  jsonLd?: Record<string, unknown>[];
+  /** Hide the marketing header/footer (used by full-screen exam screens). */
+  bare?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
+const { bare = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-PK" class="scroll-pt-24">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap"
+    />
+
+    <SEO {...seo} />
+
+    <!-- Apply saved theme before paint to avoid a flash -->
+    <script is:inline>
+      (function () {
+        try {
+          var s = localStorage.getItem('latprep:theme');
+          var d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (d) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-white"
+      >Skip to content</a
+    >
+    {!bare && <AnnouncementTicker />}
+    {!bare && <Header client:load />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <!-- Scroll-reveal: [data-reveal] elements fade + rise as they enter view.
+         The hidden state is applied by JS, so content stays visible without it. -->
+    <script is:inline>
+      (function () {
+        var els = document.querySelectorAll('[data-reveal]');
+        if (!els.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        els.forEach(function (el) {
+          el.classList.add('reveal');
+        });
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add('reveal-in');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+        );
+        els.forEach(function (el) {
+          io.observe(el);
+        });
+      })();
+    </script>
+  </body>
+</html>

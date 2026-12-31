@@ -1,0 +1,103 @@
+---
+/**
+ * SEO — the single source of truth for on-page metadata.
+ * Emits: title, description, keywords, canonical, robots, Open Graph,
+ * Twitter cards and JSON-LD structured data.
+ */
+import { brand } from '@/lib/brand';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path relative to the site origin, e.g. "/practice". */
+  path?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  keywords?: string[];
+  /** Extra JSON-LD objects to embed. */
+  jsonLd?: Record<string, unknown>[];
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
+const {
+  title,
+  description,
+  path = Astro.url.pathname,
+  image = '/og-default.svg',
+  type = 'website',
+  noindex = false,
+  keywords = [],
+  jsonLd = [],
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
+
+const origin = brand.origin;
+const canonical = new URL(path, origin).href;
+const ogImage = new URL(image, origin).href;
+const fullTitle = title.includes(brand.name) ? title : `${title} | ${brand.name}`;
+const allKeywords = [...brand.keywords, ...keywords].join(', ');
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: brand.name,
+  url: origin,
+  description: brand.positioning,
+  inLanguage: 'en-PK',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${origin}/search?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: brand.name,
+  url: origin,
+  logo: `${origin}/og-default.svg`,
+  description: brand.positioning,
+  email: brand.contactEmail,
+  sameAs: Object.values(brand.social),
+  areaServed: 'PK',
+};
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={allKeywords} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+<meta name="author" content={brand.name} />
+<meta name="theme-color" content={brand.colors.midnightNavy} />
+
+<!-- Locale / geo signals -->
+<meta property="og:locale" content="en_PK" />
+<meta name="geo.region" content="PK" />
+<meta name="geo.placename" content="Pakistan" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={brand.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{publishedTime && <meta property="article:published_time" content={publishedTime} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Structured data -->
+<script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+<script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
+{jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}

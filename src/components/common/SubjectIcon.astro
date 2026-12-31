@@ -1,0 +1,15 @@
+---
+import { Languages, Globe2, BookOpenText, Landmark, PenLine, Sigma, BookOpen } from 'lucide-react';
+
+const { name, class: className = 'size-5' } = Astro.props;
+const map: Record<string, any> = {
+  Languages,
+  Globe2,
+  BookOpenText,
+  Landmark,
+  PenLine,
+  Sigma,
+};
+const Icon = map[name] ?? BookOpen;
+---
+<Icon class={className} />

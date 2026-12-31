@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { Lightbulb, Timer, CheckCircle2, Target, Brain, PenLine } from 'lucide-react';
+
+const tips = [
+  { icon: Timer, title: 'Practise under timing', text: 'Speed on exam day is built in practice. Always run some drills against the clock so 100 minutes feels generous, not tight.' },
+  { icon: Target, title: 'Eliminate before you choose', text: 'Rule out the two obviously wrong options first. Comparing only two choices sharply raises accuracy.' },
+  { icon: Brain, title: 'Use spaced repetition', text: 'Revisit a topic after one day, then one week. The revision queue does this automatically for every wrong answer.' },
+  { icon: CheckCircle2, title: 'No negative marking — attempt everything', text: 'If there is no negative marking, never leave a bubble empty. A reasoned guess beats a blank.' },
+  { icon: Lightbulb, title: 'Learn in clusters', text: 'For General Knowledge, group facts (capitals, HQs, dates) into clusters — clusters are far easier to recall than isolated facts.' },
+  { icon: PenLine, title: 'Draft the written section early', text: 'Write practice essays and personal statements well before the exam. Editing your own drafts teaches structure faster than reading samples.' },
+];
+
+const mistakes = [
+  'Studying without a plan or a clear daily target',
+  'Skipping the written section until the last week',
+  'Practising only easy questions',
+  'Never reviewing wrong answers',
+  'Cramming the night before instead of spaced revision',
+];
+---
+
+<BaseLayout
+  title="LAT Preparation Tips & Tricks — Study Smarter"
+  description="Practical LAT preparation tips: timing strategy, elimination technique, spaced repetition and how to approach the written section."
+  path="/tips"
+>
+  <PageHero
+    eyebrow="Tips & tricks"
+    title="Study smarter, not just harder"
+    description="Habits and exam-day tactics that consistently separate high scorers from the rest."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tips & Tricks' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        tips.map((t) => (
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <span class="inline-flex size-11 items-center justify-center rounded-xl bg-brand-500/12 text-brand-600 dark:text-brand-400">
+              <t.icon class="size-6" />
+            </span>
+            <h2 class="mt-4 font-bold">{t.title}</h2>
+            <p class="mt-1 text-sm text-muted">{t.text}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 rounded-2xl border border-red-500/20 bg-red-500/5 p-6">
+      <h2 class="font-bold text-red-600 dark:text-red-400">Five mistakes to avoid</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+        {mistakes.map((m) => <li class="flex items-start gap-2 text-sm text-muted"><span class="mt-0.5 text-red-500">✗</span> {m}</li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

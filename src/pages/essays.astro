@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { essays } from '@/lib/data/written';
+import { ArrowRight, Clock, Languages } from 'lucide-react';
+
+const categories = [...new Set(essays.map((e) => e.category))];
+---
+
+<BaseLayout
+  title="LAT Essay Writing — Model Answers & Frameworks"
+  description="Learn how to attempt the LAT essay section with model answers, outlines and structures. Covers English and Urdu essays worth part of the 25 written marks."
+  path="/essays"
+>
+  <PageHero
+    eyebrow="Written preparation"
+    title="LAT essay library"
+    description="Model essays with outlines, structured sections and examiner-style tips. Learn the shape of a high-scoring answer before you write your own."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Essays' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="mb-8 flex flex-wrap gap-2">
+      {categories.map((c) => <span class="rounded-full bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold">{c}</span>)}
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2">
+      {
+        essays.map((e) => (
+          <a
+            href={`/essays/${e.slug}`}
+            class="group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
+          >
+            <div class="flex items-center gap-2 text-xs">
+              <span class="rounded-full bg-brand-500/12 px-2.5 py-0.5 font-semibold text-brand-700 dark:text-brand-300">{e.category}</span>
+              <span class="rounded-full bg-ink-500/8 px-2.5 py-0.5 font-semibold text-muted">{e.level}</span>
+            </div>
+            <h2 class:list={['mt-3 text-lg font-bold group-hover:text-brand-600', e.language === 'Urdu' && 'urdu text-right']}>{e.title}</h2>
+            <p class="mt-2 line-clamp-3 text-sm text-muted">{e.introduction}</p>
+            <div class="mt-4 flex items-center gap-4 text-xs text-muted">
+              <span class="inline-flex items-center gap-1.5"><Languages class="size-4" /> {e.language}</span>
+              <span class="inline-flex items-center gap-1.5"><Clock class="size-4" /> {e.readMinutes} min read</span>
+            </div>
+            <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition group-hover:gap-2 dark:text-brand-400">
+              Read essay <ArrowRight class="size-4" />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

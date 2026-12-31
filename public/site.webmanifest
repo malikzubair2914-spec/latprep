@@ -1,0 +1,12 @@
+{
+  "name": "LATPrep — LAT Test Preparation",
+  "short_name": "LATPrep",
+  "description": "Free Law Admission Test (LAT) preparation: lessons, MCQ practice, mock exams, past papers and analytics.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101B2D",
+  "theme_color": "#19A88A",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

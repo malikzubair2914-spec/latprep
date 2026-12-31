@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuthForm from '@/components/auth/AuthForm';
+import { CheckCircle2 } from 'lucide-react';
+import { legalImages } from '@/lib/images';
+
+const benefits = [
+  'Track lesson progress and completed topics',
+  'Save practice attempts and review analytics',
+  'Automatic wrong-answer revision queue',
+  'Streaks, badges and mock exam history',
+];
+---
+
+<BaseLayout
+  title="Create your free LATPrep account"
+  description="Create a free account to save your progress, track accuracy across subjects and resume your LAT preparation any time."
+  path="/register"
+>
+  <section class="relative overflow-hidden bg-ink-950">
+    <img
+      src={legalImages.courthouse}
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 size-full object-cover opacity-30"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-ink-950 via-ink-950/92 to-pine-700/85"></div>
+    <div class="pointer-events-none absolute -left-20 bottom-10 size-72 rounded-full bg-gold-500/15 blur-3xl animate-glow"></div>
+
+    <div class="container-page relative grid gap-10 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+      <div class="card-premium mx-auto w-full max-w-md p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-600 dark:text-gold-400">Get started</p>
+        <h1 class="mt-2 text-2xl font-extrabold">Create your free account</h1>
+        <p class="mt-1 text-sm text-muted">No credit card. Core preparation is free forever.</p>
+        <div class="mt-6">
+          <AuthForm client:load mode="register" />
+        </div>
+        <p class="mt-6 text-sm text-muted">
+          Already have an account? <a href="/login" class="font-semibold text-brand-600 dark:text-brand-400">Log in</a>
+        </p>
+      </div>
+
+      <div class="hidden text-white lg:block">
+        <h2 class="text-3xl font-extrabold">Everything in <span class="text-gold-gradient">one place</span></h2>
+        <ul class="mt-5 space-y-3">
+          {benefits.map((b) => (
+            <li class="flex items-start gap-2 text-ink-100">
+              <CheckCircle2 class="mt-0.5 size-5 shrink-0 text-gold-400" /> {b}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

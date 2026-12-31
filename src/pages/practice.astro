@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import PracticeStudio from '@/components/quiz/PracticeStudio';
+---
+
+<BaseLayout
+  title="LAT MCQ Practice — Build a Custom Quiz"
+  description="Practise LAT MCQs by subject, chapter, topic, difficulty, question count and timing. Instant feedback with explanations, bookmarks and a wrong-answer revision queue."
+  path="/practice"
+>
+  <PageHero
+    eyebrow="MCQ practice"
+    title="Build your own practice test"
+    description="Choose subjects and topics, set the difficulty, count and timing, then start. Every question comes with a clear explanation."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Practice' }]}
+  />
+  <section class="container-page py-12">
+    <PracticeStudio client:load />
+  </section>
+</BaseLayout>

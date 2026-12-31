@@ -1,0 +1,122 @@
+---
+import { Info, Lightbulb, TriangleAlert, Bookmark } from 'lucide-react';
+import type { LessonBlock } from '@/lib/types';
+
+const { blocks } = Astro.props as { blocks: LessonBlock[] };
+
+const toneMap: Record<string, string> = {
+  info: 'border-brand-500/30 bg-brand-500/8',
+  tip: 'border-gold-500/30 bg-gold-500/10',
+  warning: 'border-amber-500/30 bg-amber-500/10',
+  important: 'border-red-500/30 bg-red-500/10',
+};
+const toneIcon: Record<string, any> = { info: Info, tip: Lightbulb, warning: TriangleAlert, important: Bookmark };
+---
+
+<div class="prose-lp">
+  {
+    blocks.map((block) => {
+      if (block.type === 'heading') return <h2>{block.text}</h2>;
+
+      if (block.type === 'paragraph') return <p>{block.text}</p>;
+
+      if (block.type === 'list') {
+        const Tag = block.ordered ? 'ol' : 'ul';
+        return (
+          <Tag>
+            {block.items.map((it) => (
+              <li>{it}</li>
+            ))}
+          </Tag>
+        );
+      }
+
+      if (block.type === 'table') {
+        return (
+          <div class="my-4 overflow-x-auto rounded-xl border border-[var(--border)]">
+            <table class="w-full text-sm">
+              <thead class="bg-[var(--surface-muted)]">
+                <tr>
+                  {block.headers.map((h) => (
+                    <th class="px-4 py-2.5 text-left font-semibold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {block.rows.map((r) => (
+                  <tr class="border-t border-[var(--border)]">
+                    {r.map((c) => (
+                      <td class="px-4 py-2.5">{c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+
+      if (block.type === 'callout') {
+        const Icon = toneIcon[block.tone] ?? Info;
+        return (
+          <div class:list={['my-4 flex gap-3 rounded-xl border p-4 text-sm', toneMap[block.tone]]}>
+            <Icon class="mt-0.5 size-5 shrink-0" />
+            <div>
+              {block.title && <p class="font-semibold">{block.title}</p>}
+              <p class="text-muted">{block.text}</p>
+            </div>
+          </div>
+        );
+      }
+
+      if (block.type === 'definition') {
+        return (
+          <div class="my-4 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Definition</p>
+            <p class="mt-1 font-semibold">{block.term}</p>
+            <p class="text-sm text-muted">{block.meaning}</p>
+          </div>
+        );
+      }
+
+      if (block.type === 'example') {
+        return (
+          <div class="my-4 rounded-xl border-l-4 border-gold-500 bg-gold-500/8 p-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-gold-700 dark:text-gold-400">
+              Example{block.title ? ` — ${block.title}` : ''}
+            </p>
+            <p class="mt-1 text-sm">{block.text}</p>
+          </div>
+        );
+      }
+
+      if (block.type === 'image') {
+        return (
+          <figure class="my-5">
+            <img src={block.src} alt={block.alt} class="w-full rounded-xl border border-[var(--border)]" loading="lazy" />
+            {block.caption && <figcaption class="mt-2 text-center text-xs text-muted">{block.caption}</figcaption>}
+          </figure>
+        );
+      }
+
+      if (block.type === 'video') {
+        return (
+          <div class="my-5">
+            <div class="aspect-video overflow-hidden rounded-xl border border-[var(--border)]">
+              <iframe
+                src={block.url}
+                title={block.title}
+                class="h-full w-full"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              />
+            </div>
+          </div>
+        );
+      }
+
+      return null;
+    })
+  }
+</div>

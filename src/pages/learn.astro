@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import SubjectCard from '@/components/common/SubjectCard.astro';
+import { brand } from '@/lib/brand';
+import { subjects } from '@/lib/data/subjects';
+import { getSubjectSummaries } from '@/lib/data';
+import { getChaptersBySubject, getTopicsByChapter } from '@/lib/data/curriculum';
+import { getLessonsByChapter } from '@/lib/data/lessons';
+import { ArrowRight, BookOpen } from 'lucide-react';
+
+const summaries = getSubjectSummaries();
+const summaryFor = (id: string) => summaries.find((s) => s.subjectId === id);
+---
+
+<BaseLayout
+  title="LAT Learning Hub — Subject & Topic Lessons"
+  description="Study every LAT subject with structured lessons: English, General Knowledge, Islamic Studies, Pakistan Studies, Urdu and Basic Mathematics — organised by chapter and topic."
+  path="/learn"
+  breadcrumbs={[{ label: 'Learn' }]}
+>
+  <PageHero
+    eyebrow="Learning hub"
+    title="The complete LAT syllabus, organised"
+    description="Work subject by subject, chapter by chapter and topic by topic. Every lesson includes notes, definitions, worked examples and a quick-reference table."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Learn' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        subjects.map((s) => (
+          <SubjectCard
+            subject={s}
+            lessonCount={summaryFor(s.id)?.lessonCount ?? 0}
+            questionCount={summaryFor(s.id)?.questionCount ?? 0}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--border)] bg-[var(--surface-muted)] py-14">
+    <div class="container-page space-y-10">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-bold sm:text-3xl">Browse the full curriculum</h2>
+        <p class="mt-2 text-muted">Every subject, chapter and topic — with a direct link to each lesson.</p>
+      </div>
+      {
+        subjects.map((s) => (
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="flex items-center gap-2 text-lg font-bold">
+                <BookOpen class="size-5 text-brand-500" /> {s.name}
+                <span class="text-xs font-semibold text-muted">({s.marks} marks)</span>
+              </h3>
+              <a href={`/learn/${s.slug}`} class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+                Open subject <ArrowRight class="size-4" />
+              </a>
+            </div>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {getChaptersBySubject(s.id).map((ch) => (
+                <div class="rounded-xl border border-[var(--border)] p-4">
+                  <p class="text-sm font-semibold">{ch.title}</p>
+                  <ul class="mt-2 space-y-1.5">
+                    {getTopicsByChapter(ch.id).map((tp) => {
+                      const lesson = getLessonsByChapter(ch.id).find((l) => l.topicId === tp.id);
+                      return (
+                        <li>
+                          {lesson ? (
+                            <a href={`/learn/lesson/${lesson.slug}`} class="text-sm text-muted transition hover:text-brand-600">
+                              {tp.title}
+                            </a>
+                          ) : (
+                            <span class="text-sm text-muted">{tp.title}</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

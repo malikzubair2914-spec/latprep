@@ -1,0 +1,791 @@
+---
+/**
+ * Homepage — the primary SEO landing page for the LAT prep platform.
+ * Every section is data-driven from src/lib/data so the page stays in sync
+ * with the curriculum, question bank and admin-managed content.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SubjectCard from '@/components/common/SubjectCard.astro';
+import SubjectIcon from '@/components/common/SubjectIcon.astro';
+import { brand } from '@/lib/brand';
+import { legalImages } from '@/lib/images';
+import { subjects, totalMcqMarks, writtenMarks, totalExamMarks } from '@/lib/data/subjects';
+import { getSubjectSummaries, getPlatformCounts, latBlueprint } from '@/lib/data';
+import { pastPapers } from '@/lib/data/papers';
+import { mockExams } from '@/lib/data/mock';
+import { essays, personalStatements } from '@/lib/data/written';
+import { weekendChallenges, badges, studyPlans, plans } from '@/lib/data/badges';
+import { latUpdates, faqs, whyLatMatters, preparationComparison } from '@/lib/data/misc';
+import {
+  ArrowRight,
+  BookOpenCheck,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
+  Flame,
+  Gauge,
+  GraduationCap,
+  Layers,
+  ListChecks,
+  Medal,
+  PenLine,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Target,
+  Timer,
+  Trophy,
+  X,
+} from 'lucide-react';
+
+const counts = getPlatformCounts();
+const summaries = getSubjectSummaries();
+const summaryFor = (id: string) => summaries.find((s) => s.subjectId === id);
+
+/** Cinematic legal hero backdrop (generated imagery, navy + gold grade). */
+const heroImage = legalImages.lawLibrary;
+
+const features = [
+  { icon: Layers, title: 'Full syllabus mapped', text: 'Subject → chapter → topic → lesson, so every minute of study has a clear target.' },
+  { icon: ListChecks, title: 'Topic-wise MCQ engine', text: 'Build custom quizzes by subject, topic, difficulty, count and timing with instant explanations.' },
+  { icon: ClipboardCheck, title: 'Realistic mock exams', text: 'Two full-length 75-question simulations with auto-submit and analytics.' },
+  { icon: RotateCcw, title: 'Wrong-answer revision', text: 'Every missed question is queued automatically so weak spots get revisited.' },
+  { icon: Gauge, title: 'Progress analytics', text: 'Accuracy, subject breakdown, streaks and badges on your personal dashboard.' },
+  { icon: PenLine, title: 'Written prep', text: 'Essay frameworks and personal-statement structures worth 25 marks.' },
+  { icon: CalendarClock, title: '15- & 30-day plans', text: 'Day-by-day study plans you can start today and follow with confidence.' },
+  { icon: ShieldCheck, title: 'Mobile-ready & free', text: 'Works on every device. Core preparation is completely free.' },
+];
+
+const steps = [
+  { n: '01', title: 'Learn the concepts', text: 'Work through structured lessons for each subject, chapter and topic with notes, examples and quick-reference tables.', href: '/learn', cta: 'Open learning hub' },
+  { n: '02', title: 'Practise MCQs', text: 'Drill topic-wise questions with instant feedback, bookmarks and mark-for-review — then revise everything you get wrong.', href: '/practice', cta: 'Start practising' },
+  { n: '03', title: 'Sit the mock', text: 'Take a full-length mock exam under real timing and use the analytics to fix your weakest areas before exam day.', href: '/mock-exam', cta: 'Take a mock exam' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+
+const courseSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: 'LAT Test Preparation',
+  description: 'Complete Law Admission Test (LAT) preparation: syllabus lessons, MCQ practice, full mock exams, past papers, essays and personal statements.',
+  provider: { '@type': 'Organization', name: brand.name, sameAs: brand.origin },
+  inLanguage: 'en-PK',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR', category: 'Free' },
+};
+---
+
+<BaseLayout
+  title={`${brand.name} — Free LAT Test Preparation, Mock Tests & Past Papers`}
+  description="Structured, free Law Admission Test (LAT) preparation for Pakistani students: subject-wise lessons, topic MCQ practice, full-length mock exams, past papers, essays and personal statements."
+  path="/"
+  keywords={['LAT preparation', 'Law Admission Test', 'LAT mock test', 'LAT past papers', 'HEC LAT syllabus']}
+  jsonLd={[faqSchema, courseSchema]}
+>
+  <!-- ── 1. HERO ─────────────────────────────────────────────── -->
+  <section class="relative overflow-hidden bg-ink-950 text-white">
+    <img
+      src={heroImage}
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 size-full object-cover opacity-45"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-ink-950 via-ink-950/88 to-pine-700/85"></div>
+    <div class="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-brand-500/25 blur-3xl animate-[glow_5s_ease-in-out_infinite]"></div>
+    <div class="pointer-events-none absolute -bottom-40 left-1/4 size-96 rounded-full bg-gold-500/15 blur-3xl"></div>
+    <div class="container-page relative grid gap-12 py-16 lg:grid-cols-[1.15fr_1fr] lg:py-24">
+      <div class="animate-[fade-up_0.6s_both]">
+        <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-brand-300">
+          <Sparkles class="size-3.5" /> {brand.positioning}
+        </p>
+        <h1 class="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+          Prepare for the <span class="text-gold-gradient">LAT</span> and score the merit you deserve
+        </h1>
+        <p class="mt-5 max-w-xl text-base text-ink-200 sm:text-lg">
+          A complete, structured preparation platform for the Law Admission Test: learn every subject, practise
+          topic-wise MCQs, sit full-length mock exams and track your progress — all in one place, completely free.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/register" class="inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 text-base font-semibold text-white transition hover:bg-brand-600">
+            Start preparing free <ArrowRight class="size-4" />
+          </a>
+          <a href="/mock-exam" class="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 px-6 text-base font-semibold text-white transition hover:bg-white/10">
+            Try a full mock exam
+          </a>
+        </div>
+        <dl class="mt-10 grid max-w-lg grid-cols-2 gap-4 sm:grid-cols-4">
+          <div>
+            <dt class="text-xs uppercase tracking-wide text-ink-300">Subjects</dt>
+            <dd class="text-2xl font-bold"><span data-counter={counts.subjects}>0</span></dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-wide text-ink-300">Lessons</dt>
+            <dd class="text-2xl font-bold"><span data-counter={counts.lessons}>0</span></dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-wide text-ink-300">MCQs</dt>
+            <dd class="text-2xl font-bold"><span data-counter={counts.questions}>0</span></dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-wide text-ink-300">Mocks</dt>
+            <dd class="text-2xl font-bold"><span data-counter={counts.mockExams}>0</span></dd>
+          </div>
+        </dl>
+
+        <script is:inline>
+          (function () {
+            var els = document.querySelectorAll('[data-counter]');
+            if (!els.length) return;
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            function run(el) {
+              var target = Number(el.getAttribute('data-counter') || '0');
+              if (reduce || target <= 0) { el.textContent = String(target); return; }
+              var dur = 1200, start = performance.now();
+              function tick(now) {
+                var p = Math.min(1, (now - start) / dur);
+                var eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = String(Math.round(target * eased));
+                if (p < 1) requestAnimationFrame(tick);
+              }
+              requestAnimationFrame(tick);
+            }
+            var io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (e) {
+                if (e.isIntersecting) { run(e.target); io.unobserve(e.target); }
+              });
+            }, { threshold: 0.4 });
+            els.forEach(function (el) { io.observe(el); });
+          })();
+        </script>
+      </div>
+
+      <!-- Exam card -->
+      <div class="animate-[fade-up_0.6s_0.1s_both]">
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">LAT exam at a glance</h2>
+            <span class="rounded-full bg-gold-500/20 px-3 py-1 text-xs font-bold text-gold-300">{totalExamMarks} marks</span>
+          </div>
+          <ul class="mt-5 space-y-3 text-sm">
+            <li class="flex items-center justify-between border-b border-white/10 pb-3">
+              <span class="text-ink-200">MCQ questions</span><span class="font-semibold">{totalMcqMarks} marks</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-white/10 pb-3">
+              <span class="text-ink-200">Essay &amp; personal statement</span><span class="font-semibold">{writtenMarks} marks</span>
+            </li>
+            <li class="flex items-center justify-between border-b border-white/10 pb-3">
+              <span class="text-ink-200">Duration</span><span class="font-semibold">100 minutes</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-ink-200">Negative marking</span><span class="font-semibold">None</span>
+            </li>
+          </ul>
+          <div class="mt-6 space-y-2">
+            {
+              subjects.map((s) => (
+                <div class="flex items-center gap-3 text-sm">
+                  <span class="inline-flex size-7 items-center justify-center rounded-lg bg-white/10">
+                    <SubjectIcon name={s.icon} class="size-4" />
+                  </span>
+                  <span class="flex-1 text-ink-100">{s.name}</span>
+                  <span class="font-semibold text-ink-200">{s.marks}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 2. TRUST / POSITIONING BAR ──────────────────────────── -->
+  <section class="border-b border-[var(--border)] bg-[var(--surface)]">
+    <div class="container-page flex flex-wrap items-center justify-between gap-4 py-5 text-sm">
+      <p class="flex items-center gap-2 font-semibold">
+        <ShieldCheck class="size-5 text-brand-500" /> Built for the HEC-pattern LAT
+      </p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted">
+        <span class="flex items-center gap-2"><CheckCircle2 class="size-4 text-brand-500" /> 6 subjects</span>
+        <span class="flex items-center gap-2"><CheckCircle2 class="size-4 text-brand-500" /> {counts.lessons} lessons</span>
+        <span class="flex items-center gap-2"><CheckCircle2 class="size-4 text-brand-500" /> {counts.mockExams} full mock exams</span>
+        <span class="flex items-center gap-2"><CheckCircle2 class="size-4 text-brand-500" /> Urdu support</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 3. WHY THE LAT MATTERS ──────────────────────────────── -->
+  <section class="container-page py-16 sm:py-20">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Why it matters</p>
+      <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Your LAT score can decide your law school</h2>
+      <p class="mt-3 text-muted">
+        The Law Admission Test is a mandatory gateway for LLB admission in Pakistan. Preparing for it well is one of
+        the highest-return investments you can make.
+      </p>
+    </div>
+    <div class="mt-10 grid gap-5 md:grid-cols-3" data-reveal>
+      {
+        whyLatMatters.map((w, i) => (
+          <div class="card-premium p-6">
+            <span class="inline-flex size-11 items-center justify-center rounded-xl bg-brand-500/12 text-brand-600 dark:text-brand-400">
+              {i === 0 ? <GraduationCap class="size-6" /> : i === 1 ? <Trophy class="size-6" /> : <Target class="size-6" />}
+            </span>
+            <h3 class="mt-4 text-lg font-bold">{w.title}</h3>
+            <p class="mt-1 text-sm text-muted">{w.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ── 4. SUBJECTS ─────────────────────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface-muted)] py-16 sm:py-20">
+    <div class="container-page">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Subjects</p>
+          <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Cover every subject the LAT tests</h2>
+          <p class="mt-3 text-muted">Six subjects across the 75-mark MCQ paper, each broken into chapters, topics and lessons.</p>
+        </div>
+        <a href="/learn" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+          Browse the curriculum <ArrowRight class="size-4" />
+        </a>
+      </div>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+        {
+          subjects.map((s) => (
+            <SubjectCard
+              subject={s}
+              lessonCount={summaryFor(s.id)?.lessonCount ?? 0}
+              questionCount={summaryFor(s.id)?.questionCount ?? 0}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. FEATURES ─────────────────────────────────────────── -->
+  <section class="container-page py-16 sm:py-20">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Everything you need</p>
+      <h2 class="mt-2 text-3xl font-bold sm:text-4xl">One platform from first lesson to exam day</h2>
+    </div>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+      {
+        features.map((f) => (
+          <div class="card-premium p-6">
+            <span class="inline-flex size-11 items-center justify-center rounded-xl bg-ink-900/5 text-brand-600 dark:bg-white/5 dark:text-brand-400">
+              <f.icon class="size-6" />
+            </span>
+            <h3 class="mt-4 font-bold">{f.title}</h3>
+            <p class="mt-1 text-sm text-muted">{f.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ── 6. HOW IT WORKS ─────────────────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface-muted)] py-16 sm:py-20">
+    <div class="container-page">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">How it works</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Three steps to a stronger score</h2>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-3" data-reveal>
+        {
+          steps.map((s) => (
+            <div class="card-premium relative p-6">
+              <span class="text-3xl font-extrabold text-brand-500/30">{s.n}</span>
+              <h3 class="mt-2 text-lg font-bold">{s.title}</h3>
+              <p class="mt-1 text-sm text-muted">{s.text}</p>
+              <a href={s.href} class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+                {s.cta} <ArrowRight class="size-4" />
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 7. PRACTICE ENGINE ──────────────────────────────────── -->
+  <section class="container-page grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">MCQ practice</p>
+      <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Build the exact quiz you need</h2>
+      <p class="mt-3 text-muted">
+        Choose subjects, chapters, topics, difficulty, question count, order and timing. Get instant feedback with a
+        clear explanation for every answer, plus bookmarks and a mark-for-review palette.
+      </p>
+      <ul class="mt-5 space-y-3 text-sm">
+        {
+          [
+            'Subject- and topic-wise filters',
+            'Instant or end-of-test feedback',
+            'Bookmark & mark-for-review',
+            'Automatic wrong-answer revision queue',
+            'Deterministic shuffling for fair retakes',
+          ].map((t) => (
+            <li class="flex items-start gap-2"><CheckCircle2 class="mt-0.5 size-4 shrink-0 text-brand-500" /> {t}</li>
+          ))
+        }
+      </ul>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="/practice" class="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600">
+          Start a practice test <ArrowRight class="size-4" />
+        </a>
+        <a href="/practice/timed" class="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-semibold transition hover:bg-ink-100/60 dark:hover:bg-ink-800/60">
+          <Timer class="size-4" /> Timed practice
+        </a>
+      </div>
+    </div>
+    <div class="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-soft)]">
+      <div class="flex items-center justify-between text-sm">
+        <span class="font-semibold">Sample question</span>
+        <span class="rounded-full bg-ink-500/10 px-3 py-1 text-xs font-semibold">English · Medium</span>
+      </div>
+      <p class="mt-4 font-medium">Choose the correct preposition: "She is good ___ mathematics."</p>
+      <div class="mt-4 space-y-2">
+        {
+          ['in', 'at', 'on', 'with'].map((opt, i) => (
+            <div
+              class:list={[
+                'flex items-center gap-3 rounded-xl border px-4 py-3 text-sm',
+                i === 1
+                  ? 'border-brand-500 bg-brand-500/10 font-semibold'
+                  : 'border-[var(--border)]',
+              ]}
+            >
+              <span class="inline-flex size-6 items-center justify-center rounded-full bg-ink-500/10 text-xs font-bold">
+                {String.fromCharCode(65 + i)}
+              </span>
+              {opt}
+              {i === 1 && <CheckCircle2 class="ml-auto size-4 text-brand-500" />}
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-4 rounded-xl bg-brand-500/8 p-3 text-sm text-muted">
+        <strong class="text-[color:var(--text)]">Why:</strong> the fixed collocation is "good at" a subject or skill.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── 8. MOCK EXAMS ───────────────────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-ink-900 py-16 text-white sm:py-20 dark:bg-ink-950">
+    <div class="container-page">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-400">Mock exams</p>
+          <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Rehearse under real exam conditions</h2>
+          <p class="mt-3 text-ink-200">
+            Each mock follows the official blueprint — {latBlueprint.map((b) => `${subjects.find((s) => s.id === b.subjectId)?.name} ${b.count}`).join(' · ')} — with a live timer and auto-submit.
+          </p>
+        </div>
+        <a href="/mock-exam" class="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600">
+          View all mock exams <ArrowRight class="size-4" />
+        </a>
+      </div>
+      <div class="mt-10 grid gap-5 md:grid-cols-2" data-reveal>
+        {
+          mockExams.map((m) => (
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">{m.title}</h3>
+                <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">{m.durationMinutes} min</span>
+              </div>
+              <p class="mt-2 text-sm text-ink-200">{m.description}</p>
+              <div class="mt-4 flex items-center gap-4 text-xs text-ink-300">
+                <span class="flex items-center gap-1.5"><ListChecks class="size-4" /> {m.questionIds.length} questions</span>
+                <span class="flex items-center gap-1.5"><Target class="size-4" /> {m.totalMarks} marks</span>
+              </div>
+              <a href={`/mock-exam/${m.slug}`} class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-300 hover:gap-2">
+                Start this mock <ArrowRight class="size-4" />
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 9. PAST PAPERS ──────────────────────────────────────── -->
+  <section class="container-page py-16 sm:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Past papers</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Practise real exam-style papers</h2>
+        <p class="mt-3 text-muted">Year-wise papers you can study question-by-question or attempt in timed mode.</p>
+      </div>
+      <a href="/past-papers" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+        All past papers <ArrowRight class="size-4" />
+      </a>
+    </div>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+      {
+        pastPapers.map((p) => (
+          <a href={`/past-papers/${p.id}`} class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-700 dark:text-gold-300">{p.session}</span>
+              <span class="text-sm font-bold">{p.year}</span>
+            </div>
+            <h3 class="mt-3 font-semibold">{p.title}</h3>
+            <p class="mt-2 text-xs text-muted">{p.questionCount} questions · {p.durationMinutes} min</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ── 10. WRITTEN PREPARATION ─────────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface-muted)] py-16 sm:py-20">
+    <div class="container-page">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Written preparation</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">The 25 marks most students forget to train</h2>
+        <p class="mt-3 text-muted">Model essays and a repeatable personal-statement framework for the written section.</p>
+      </div>
+      <div class="mt-10 grid gap-5 lg:grid-cols-2">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex size-10 items-center justify-center rounded-xl bg-brand-500/12 text-brand-600 dark:text-brand-400"><PenLine class="size-5" /></span>
+            <h3 class="text-lg font-bold">Essay library</h3>
+          </div>
+          <ul class="mt-4 space-y-3">
+            {
+              essays.map((e) => (
+                <li class="border-b border-[var(--border)] pb-3 last:border-0 last:pb-0">
+                  <a href={`/essays/${e.slug}`} class="group flex items-center justify-between gap-3">
+                    <span>
+                      <span class="block font-medium group-hover:text-brand-600">{e.title}</span>
+                      <span class="text-xs text-muted">{e.category} · {e.language} · {e.readMinutes} min read</span>
+                    </span>
+                    <ArrowRight class="size-4 shrink-0 text-muted" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/essays" class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+            Explore all essays <ArrowRight class="size-4" />
+          </a>
+        </div>
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex size-10 items-center justify-center rounded-xl bg-gold-500/15 text-gold-700 dark:text-gold-300"><Star class="size-5" /></span>
+            <h3 class="text-lg font-bold">Personal statements</h3>
+          </div>
+          <ul class="mt-4 space-y-3">
+            {
+              personalStatements.map((p) => (
+                <li class="border-b border-[var(--border)] pb-3 last:border-0 last:pb-0">
+                  <a href={`/personal-statements/${p.slug}`} class="group flex items-center justify-between gap-3">
+                    <span>
+                      <span class="block font-medium group-hover:text-brand-600">{p.title}</span>
+                      <span class="text-xs text-muted">{p.focus} · ~{p.wordCount} words</span>
+                    </span>
+                    <ArrowRight class="size-4 shrink-0 text-muted" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/personal-statements" class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+            View frameworks <ArrowRight class="size-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 11. WEEKEND CHALLENGE + BADGES ──────────────────────── -->
+  <section class="container-page grid gap-6 py-16 sm:py-20 lg:grid-cols-2">
+    {
+      weekendChallenges.map((wc) => (
+        <div class="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8">
+          <span class="inline-flex items-center gap-2 rounded-full bg-red-500/10 px-3 py-1 text-xs font-bold text-red-600 dark:text-red-400">
+            <Flame class="size-3.5" /> Weekend Challenge
+          </span>
+          <h2 class="mt-4 text-2xl font-bold">{wc.title}</h2>
+          <p class="mt-2 text-sm text-muted">{wc.description}</p>
+          <div class="mt-5 flex flex-wrap gap-4 text-sm text-muted">
+            <span class="flex items-center gap-1.5"><ListChecks class="size-4" /> {wc.questionIds.length} questions</span>
+            <span class="flex items-center gap-1.5"><Timer class="size-4" /> {wc.durationMinutes} min</span>
+            <span class="flex items-center gap-1.5"><Trophy class="size-4" /> Weekly ranking</span>
+          </div>
+          {wc.prize && <p class="mt-3 text-xs text-muted">{wc.prize}</p>}
+          <a href="/weekend-challenge" class="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600">
+            Take the challenge <ArrowRight class="size-4" />
+          </a>
+        </div>
+      ))
+    }
+    <div class="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8">
+      <span class="inline-flex items-center gap-2 rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-700 dark:text-gold-300">
+        <Medal class="size-3.5" /> Achievements
+      </span>
+      <h2 class="mt-4 text-2xl font-bold">Earn badges as you progress</h2>
+      <p class="mt-2 text-sm text-muted">Stay motivated with achievements for questions attempted, accuracy, lessons completed, streaks and mocks.</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        {badges.map((b) => <span class="rounded-full bg-ink-500/8 px-3 py-1 text-xs font-semibold">{b.name}</span>)}
+      </div>
+      <a href="/badges" class="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+        See all badges <ArrowRight class="size-4" />
+      </a>
+    </div>
+  </section>
+
+  <!-- ── 12. STUDY PLANS + DASHBOARD ─────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface-muted)] py-16 sm:py-20">
+    <div class="container-page grid gap-10 lg:grid-cols-2">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Study plans</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Follow a plan, not a guess</h2>
+        <p class="mt-3 text-muted">Two ready-made day-by-day plans that rotate through every subject with built-in revision and mock drills.</p>
+        <div class="mt-6 space-y-4">
+          {
+            studyPlans.map((p) => (
+              <a href="/study-plans" class="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+                <span>
+                  <span class="block font-bold">{p.title}</span>
+                  <span class="text-xs text-muted">{p.summary}</span>
+                </span>
+                <span class="shrink-0 rounded-full bg-brand-500/12 px-3 py-1 text-xs font-bold text-brand-700 dark:text-brand-300">{p.span} days</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Your dashboard</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">See exactly where you stand</h2>
+        <p class="mt-3 text-muted">Every attempt is saved. Track accuracy over time, spot weak subjects and pick up right where you left off.</p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {
+            [
+              { icon: Gauge, t: 'Overall accuracy' },
+              { icon: Layers, t: 'Subject-wise breakdown' },
+              { icon: BookOpenCheck, t: 'Continue learning' },
+              { icon: RotateCcw, t: 'Revision queue' },
+              { icon: Flame, t: 'Study streaks' },
+              { icon: Trophy, t: 'Badges earned' },
+            ].map((x) => (
+              <li class="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm font-medium">
+                <x.icon class="size-5 text-brand-500" /> {x.t}
+              </li>
+            ))
+          }
+        </ul>
+        <a href="/dashboard" class="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink-900 px-5 text-sm font-semibold text-white transition hover:bg-ink-800 dark:bg-white dark:text-ink-900 dark:hover:bg-ink-100">
+          Open dashboard <ArrowRight class="size-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 13. OLD WAY VS STRUCTURED ───────────────────────────── -->
+  <section class="container-page py-16 sm:py-20">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">The difference</p>
+      <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Random cramming vs. a structured system</h2>
+    </div>
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl border border-red-500/20 bg-red-500/5 p-6">
+        <h3 class="flex items-center gap-2 font-bold text-red-600 dark:text-red-400"><X class="size-5" /> Without a system</h3>
+        <ul class="mt-4 space-y-3 text-sm text-muted">
+          {preparationComparison.old.map((t) => <li class="flex items-start gap-2"><X class="mt-0.5 size-4 shrink-0 text-red-500" /> {t}</li>)}
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-brand-500/25 bg-brand-500/5 p-6">
+        <h3 class="flex items-center gap-2 font-bold text-brand-700 dark:text-brand-400"><CheckCircle2 class="size-5" /> With {brand.name}</h3>
+        <ul class="mt-4 space-y-3 text-sm text-muted">
+          {preparationComparison.structured.map((t) => <li class="flex items-start gap-2"><CheckCircle2 class="mt-0.5 size-4 shrink-0 text-brand-500" /> {t}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 14. LAT UPDATES / BLOG ──────────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface-muted)] py-16 sm:py-20">
+    <div class="container-page">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">LAT updates</p>
+          <h2 class="mt-2 text-3xl font-bold sm:text-4xl">News, dates and study guides</h2>
+        </div>
+        <a href="/updates" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 dark:text-brand-400">
+          All updates <ArrowRight class="size-4" />
+        </a>
+      </div>
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        {
+          latUpdates.slice(0, 3).map((u) => (
+            <a href={`/updates/${u.slug}`} class="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+              <div class="flex items-center gap-2 text-xs text-muted">
+                <span class="rounded-full bg-brand-500/12 px-2.5 py-0.5 font-semibold text-brand-700 dark:text-brand-300">{u.category}</span>
+                <time datetime={u.date}>{u.date}</time>
+              </div>
+              <h3 class="mt-3 font-bold group-hover:text-brand-600">{u.title}</h3>
+              <p class="mt-2 text-sm text-muted">{u.excerpt}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 15. EXAM DETAILS TABLE ──────────────────────────────── -->
+  <section class="container-page py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl">
+      <div class="text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Exam details</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">The LAT marks distribution</h2>
+        <p class="mt-3 text-muted">Always confirm the current official rules with HEC — the table below reflects the widely published pattern.</p>
+      </div>
+      <div class="mt-8 overflow-hidden rounded-2xl border border-[var(--border)]">
+        <table class="w-full text-sm">
+          <thead class="bg-[var(--surface-muted)] text-left">
+            <tr>
+              <th class="px-5 py-3 font-semibold">Subject</th>
+              <th class="px-5 py-3 text-right font-semibold">MCQs</th>
+              <th class="px-5 py-3 text-right font-semibold">Marks</th>
+            </tr>
+          </thead>
+          <tbody class="bg-[var(--surface)]">
+            {
+              subjects.map((s) => (
+                <tr class="border-t border-[var(--border)]">
+                  <td class="px-5 py-3">
+                    <span class="flex items-center gap-2">
+                      <SubjectIcon name={s.icon} class="size-4 text-brand-500" /> {s.name}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3 text-right">{s.marks}</td>
+                  <td class="px-5 py-3 text-right">{s.marks}</td>
+                </tr>
+              ))
+            }
+            <tr class="border-t border-[var(--border)] font-semibold">
+              <td class="px-5 py-3">MCQ subtotal</td>
+              <td class="px-5 py-3 text-right">{totalMcqMarks}</td>
+              <td class="px-5 py-3 text-right">{totalMcqMarks}</td>
+            </tr>
+            <tr class="border-t border-[var(--border)]">
+              <td class="px-5 py-3">Essay &amp; personal statement</td>
+              <td class="px-5 py-3 text-right">—</td>
+              <td class="px-5 py-3 text-right">{writtenMarks}</td>
+            </tr>
+            <tr class="border-t border-[var(--border)] bg-brand-500/8 font-bold">
+              <td class="px-5 py-3">Total</td>
+              <td class="px-5 py-3 text-right">{totalMcqMarks}</td>
+              <td class="px-5 py-3 text-right">{totalExamMarks}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-center text-xs text-muted">
+        Source: publicly available HEC LAT information, summarised for study planning only. Not affiliated with HEC.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── 16. PRICING ─────────────────────────────────────────── -->
+  <section class="border-y border-[var(--border)] bg-[var(--surface-muted)] py-16 sm:py-20">
+    <div class="container-page">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Pricing</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Start free. Upgrade only if you want more.</h2>
+        <p class="mt-3 text-muted">The core platform — lessons, practice, mock exams and analytics — is free forever.</p>
+      </div>
+      <div class="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2" data-reveal>
+        {
+          plans.map((p) => (
+            <div
+              class:list={[
+                'relative rounded-3xl border bg-[var(--surface)] p-8',
+                p.highlight ? 'border-brand-500 shadow-[var(--shadow-lift)]' : 'border-[var(--border)]',
+              ]}
+            >
+              {p.highlight && (
+                <span class="absolute -top-3 left-8 rounded-full bg-brand-500 px-3 py-1 text-xs font-bold text-white">Most popular</span>
+              )}
+              <h3 class="text-lg font-bold">{p.name}</h3>
+              <p class="mt-2"><span class="text-3xl font-extrabold">{p.price}</span> <span class="text-sm text-muted">/ {p.period}</span></p>
+              <ul class="mt-6 space-y-3 text-sm">
+                {p.features.map((f) => (
+                  <li class="flex items-start gap-2"><CheckCircle2 class="mt-0.5 size-4 shrink-0 text-brand-500" /> {f}</li>
+                ))}
+              </ul>
+              <a
+                href={p.href}
+                class:list={[
+                  'mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition',
+                  p.highlight ? 'bg-brand-500 text-white hover:bg-brand-600' : 'border border-[var(--border)] hover:bg-ink-100/60 dark:hover:bg-ink-800/60',
+                ]}
+              >
+                {p.cta}
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 17. FAQ ─────────────────────────────────────────────── -->
+  <section class="container-page py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl">
+      <div class="text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">FAQ</p>
+        <h2 class="mt-2 text-3xl font-bold sm:text-4xl">Frequently asked questions</h2>
+      </div>
+      <div class="mt-8 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]" data-reveal>
+        {
+          faqs.map((f) => (
+            <details class="group px-6 py-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:hidden">
+                {f.question}
+                <span class="text-xl text-brand-500 transition group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-3 text-sm text-muted">{f.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 18. FINAL CTA ───────────────────────────────────────── -->
+  <section class="container-page pb-20">
+    <div class="relative overflow-hidden rounded-3xl bg-ink-900 px-8 py-14 text-center text-white dark:bg-ink-950" data-reveal>
+      <div class="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-brand-500/25 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-20 left-10 size-64 rounded-full bg-gold-500/15 blur-3xl"></div>
+      <h2 class="relative text-3xl font-extrabold sm:text-4xl">Ready to start your LAT preparation?</h2>
+      <p class="relative mx-auto mt-3 max-w-xl text-ink-200">
+        Create a free account to save your progress, track your accuracy and pick up exactly where you left off.
+      </p>
+      <div class="relative mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/register" class="inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 text-base font-semibold text-white transition hover:bg-brand-600">
+          Create free account <ArrowRight class="size-4" />
+        </a>
+        <a href="/learn" class="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 px-6 text-base font-semibold text-white transition hover:bg-white/10">
+          Explore lessons
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

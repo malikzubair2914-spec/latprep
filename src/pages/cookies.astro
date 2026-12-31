@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { brand } from '@/lib/brand';
+
+const updated = '1 January 2026';
+---
+
+<BaseLayout
+  title="Cookie Policy"
+  description={`How ${brand.name} uses cookies and browser storage.`}
+  path="/cookies"
+>
+  <PageHero
+    eyebrow="Legal"
+    title="Cookie Policy"
+    description={`Last updated: ${updated}`}
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Cookie Policy' }]}
+  />
+  <section class="container-page py-14">
+    <div class="prose-lp mx-auto max-w-3xl">
+      <h2>1. What we store</h2>
+      <p>{brand.name} keeps its footprint minimal. We use your browser's local storage for a few essential preferences rather than tracking cookies:</p>
+      <table>
+        <thead>
+          <tr><th>Key</th><th>Purpose</th><th>Type</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>latprep:theme</td><td>Remembers your light or dark mode choice</td><td>Essential</td></tr>
+          <tr><td>latprep:v1:session</td><td>Keeps you signed in (offline demo build)</td><td>Essential</td></tr>
+          <tr><td>latprep:v1:progress</td><td>Saves your lesson progress and preferences</td><td>Essential</td></tr>
+        </tbody>
+      </table>
+      <h2>2. Analytics and advertising</h2>
+      <p>We do not use third-party advertising cookies. If analytics are added in future, this policy will be updated and consent requested where required.</p>
+      <h2>3. Managing storage</h2>
+      <p>You can clear this data at any time through your browser settings. Clearing essential storage will sign you out and reset local progress.</p>
+      <h2>4. Contact</h2>
+      <p>Questions about this policy? Email <a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a>.</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import RevisionRunner from '@/components/quiz/RevisionRunner';
+---
+
+<BaseLayout
+  title="LAT Revision Mode — Fix Your Wrong Answers"
+  description="Revise the questions you answered incorrectly. Your wrong answers are collected automatically so you can turn weak spots into strengths."
+  path="/revision"
+>
+  <PageHero
+    eyebrow="Revision mode"
+    title="Turn wrong answers into marks"
+    description="Every question you answer incorrectly in a practice test is added to your revision queue. Work through them until they stick."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Revision Mode' }]}
+  />
+  <section class="container-page py-12">
+    <RevisionRunner client:load />
+  </section>
+</BaseLayout>

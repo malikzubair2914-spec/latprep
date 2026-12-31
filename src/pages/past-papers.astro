@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { pastPapers } from '@/lib/data/papers';
+import { ArrowRight, Clock, ListChecks } from 'lucide-react';
+---
+
+<BaseLayout
+  title="LAT Past Papers — Year-wise Practice with Answers"
+  description="Practise past LAT papers year by year. Study each question or attempt the full paper in timed mode with explanations and answer keys."
+  path="/past-papers"
+>
+  <PageHero
+    eyebrow="Past papers"
+    title="LAT past papers archive"
+    description="Reconstructed, year-wise papers with subject breakdowns. Study question-by-question or attempt the whole paper against the clock."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Past Papers' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="grid gap-5 sm:grid-cols-2">
+      {
+        pastPapers.map((p) => (
+          <a
+            href={`/past-papers/${p.id}`}
+            class="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
+          >
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-700 dark:text-gold-300">{p.session}</span>
+              <span class="text-lg font-extrabold">{p.year}</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold group-hover:text-brand-600">{p.title}</h2>
+            <p class="mt-2 text-sm text-muted">{p.description}</p>
+            <div class="mt-4 flex items-center gap-4 text-xs text-muted">
+              <span class="inline-flex items-center gap-1.5"><ListChecks class="size-4" /> {p.questionCount} questions</span>
+              <span class="inline-flex items-center gap-1.5"><Clock class="size-4" /> {p.durationMinutes} min</span>
+            </div>
+            <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition group-hover:gap-2 dark:text-brand-400">
+              Open paper <ArrowRight class="size-4" />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

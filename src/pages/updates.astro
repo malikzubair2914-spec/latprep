@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { latUpdates } from '@/lib/data/misc';
+import { ArrowRight } from 'lucide-react';
+
+const sorted = [...latUpdates].sort((a, b) => (a.date < b.date ? 1 : -1));
+---
+
+<BaseLayout
+  title="Latest LAT Updates — Dates, Syllabus & Results News"
+  description="Stay current with LAT news: registration dates, syllabus and marks distribution, result and merit information, and study guides."
+  path="/updates"
+>
+  <PageHero
+    eyebrow="LAT updates"
+    title="Latest LAT news & guides"
+    description="Announcements, deadlines, syllabus notes and study guides — summarised for planning. Always confirm official details with HEC."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'LAT Updates' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="space-y-5">
+      {
+        sorted.map((u) => (
+          <a
+            href={`/updates/${u.slug}`}
+            class="group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="max-w-2xl">
+              <div class="flex items-center gap-2 text-xs text-muted">
+                <span class="rounded-full bg-brand-500/12 px-2.5 py-0.5 font-semibold text-brand-700 dark:text-brand-300">{u.category}</span>
+                {u.pinned && <span class="rounded-full bg-gold-500/15 px-2.5 py-0.5 font-semibold text-gold-700 dark:text-gold-300">Pinned</span>}
+                <time datetime={u.date}>{u.date}</time>
+              </div>
+              <h2 class="mt-2 text-lg font-bold group-hover:text-brand-600">{u.title}</h2>
+              <p class="mt-1 text-sm text-muted">{u.excerpt}</p>
+            </div>
+            <ArrowRight class="mt-4 size-5 shrink-0 text-muted transition group-hover:text-brand-600 sm:mt-0" />
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

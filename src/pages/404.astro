@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Home, Search } from 'lucide-react';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for could not be found on LATPrep."
+  path="/404"
+  noindex={true}
+>
+  <section class="container-page flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
+    <p class="text-6xl font-extrabold text-brand-500">404</p>
+    <h1 class="mt-4 text-3xl font-extrabold sm:text-4xl">This page could not be found</h1>
+    <p class="mt-3 max-w-md text-muted">
+      The link may be broken or the page may have moved. Head back home or jump straight into practice.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600">
+        <Home class="size-4" /> Back to home
+      </a>
+      <a href="/practice" class="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-semibold transition hover:bg-ink-100/60 dark:hover:bg-ink-800/60">
+        <Search class="size-4" /> Practise MCQs
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import PracticeStudio from '@/components/quiz/PracticeStudio';
+---
+
+<BaseLayout
+  title="Timed LAT Practice Test — MCQ Speed Drill"
+  description="Sharpen your speed and accuracy with timed LAT MCQ practice. Set your own time limit, answer against the clock and review detailed explanations."
+  path="/practice/timed"
+>
+  <PageHero
+    eyebrow="Timed practice"
+    title="Practise against the clock"
+    description="Timing is exam currency. Build a custom set and challenge yourself to finish within the minutes you set."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Practice', href: '/practice' }, { label: 'Timed' }]}
+  />
+  <section class="container-page py-12">
+    <PracticeStudio client:load presetTimed={true} presetDuration={20} />
+  </section>
+</BaseLayout>

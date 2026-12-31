@@ -1,0 +1,53 @@
+---
+import { legalImages, type LegalImage } from '@/lib/images';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  breadcrumbs?: { label: string; href?: string }[];
+  /** Which law-themed backdrop to show (generated imagery). */
+  image?: LegalImage;
+}
+const { eyebrow, title, description, breadcrumbs, image = 'courtroom' } = Astro.props;
+const bg = legalImages[image];
+---
+
+<section class="relative overflow-hidden border-b border-ink-800 bg-ink-950 text-white">
+  <img
+    src={bg}
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 size-full object-cover opacity-40"
+    loading="eager"
+  />
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/90 to-pine-700/80"></div>
+  <div class="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand-500/20 blur-3xl animate-glow"></div>
+  <div class="pointer-events-none absolute -bottom-24 left-1/4 size-72 rounded-full bg-gold-500/15 blur-3xl animate-glow"></div>
+
+  <div class="container-page relative py-16 sm:py-20">
+    {
+      breadcrumbs && (
+        <nav
+          class="glass-dark mb-5 inline-flex flex-wrap items-center gap-2 rounded-full px-3.5 py-1.5 text-xs"
+          aria-label="Breadcrumb"
+        >
+          {breadcrumbs.map((b, i) => (
+            <>
+              {b.href ? (
+                <a href={b.href} class="transition hover:text-gold-200">{b.label}</a>
+              ) : (
+                <span class="text-white/90">{b.label}</span>
+              )}
+              {i < breadcrumbs.length - 1 && <span class="text-ink-500">/</span>}
+            </>
+          ))}
+        </nav>
+      )
+    }
+    {eyebrow && <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-gold-400">{eyebrow}</p>}
+    <h1 class="max-w-3xl text-3xl font-extrabold sm:text-4xl lg:text-5xl">{title}</h1>
+    <div class="rule-gold mt-4"></div>
+    {description && <p class="mt-4 max-w-2xl text-base text-ink-100">{description}</p>}
+  </div>
+</section>

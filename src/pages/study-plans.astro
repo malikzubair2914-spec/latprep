@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { studyPlans } from '@/lib/data/badges';
+import { getSubjectBySlug } from '@/lib/data/subjects';
+import { CalendarDays, CheckCircle2 } from 'lucide-react';
+
+const subjectLabel = (slug: string) => getSubjectBySlug(slug)?.name ?? slug;
+---
+
+<BaseLayout
+  title="LAT Study Plans — 15-Day & 30-Day Preparation Schedules"
+  description="Follow a structured LAT study plan. Choose a 15-day intensive or 30-day complete schedule that rotates through every subject with revision and mock drills."
+  path="/study-plans"
+>
+  <PageHero
+    eyebrow="Study plans"
+    title="Day-by-day LAT study plans"
+    description="Two ready-made schedules. Pick the one that matches your timeline and follow the daily tasks — no guesswork."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Study Plans' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="space-y-12">
+      {
+        studyPlans.map((plan) => (
+          <div class="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-2xl font-bold">{plan.title}</h2>
+                <p class="mt-1 text-sm text-muted">{plan.summary}</p>
+              </div>
+              <span class="inline-flex items-center gap-2 rounded-full bg-brand-500/12 px-4 py-2 text-sm font-bold text-brand-700 dark:text-brand-300">
+                <CalendarDays class="size-4" /> {plan.span} days
+              </span>
+            </div>
+            <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {plan.days.map((d) => (
+                <div class="rounded-2xl border border-[var(--border)] p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-brand-600 dark:text-brand-400">Day {d.day}</span>
+                    <span class="flex gap-1">
+                      {d.subjectSlugs.map((s) => (
+                        <span class="rounded-full bg-ink-500/8 px-2 py-0.5 text-[10px] font-semibold text-muted">{subjectLabel(s)}</span>
+                      ))}
+                    </span>
+                  </div>
+                  <p class="mt-2 text-sm font-semibold">{d.focus}</p>
+                  <ul class="mt-2 space-y-1.5">
+                    {d.tasks.map((t) => <li class="flex items-start gap-1.5 text-xs text-muted"><CheckCircle2 class="mt-0.5 size-3.5 shrink-0 text-brand-500" /> {t}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

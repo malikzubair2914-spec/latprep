@@ -1,0 +1,25 @@
+---
+import { announcements } from '@/lib/data/misc';
+import { Sparkles } from 'lucide-react';
+
+const items = [...announcements, ...announcements];
+---
+
+<div class="border-b border-[var(--border)] bg-ink-900 text-ink-100 dark:bg-ink-950">
+  <div class="container-page flex items-center gap-3 overflow-hidden py-2">
+    <span class="flex shrink-0 items-center gap-1.5 rounded-full bg-brand-500/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-300">
+      <Sparkles class="size-3" /> New
+    </span>
+    <div class="relative flex-1 overflow-hidden">
+      <div class="flex w-max animate-[marquee_32s_linear_infinite] gap-12 whitespace-nowrap text-sm motion-reduce:animate-none">
+        {
+          items.map((a, i) => (
+            <a href={a.href ?? '#'} class="text-ink-100/90 transition hover:text-white">
+              {a.text}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>

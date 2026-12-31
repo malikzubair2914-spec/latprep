@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { mockExams } from '@/lib/data/mock';
+import { subjects } from '@/lib/data/subjects';
+import { ArrowRight, Clock, ListChecks, Target } from 'lucide-react';
+
+function subjectName(id: string) {
+  return subjects.find((s) => s.id === id)?.name ?? id;
+}
+---
+
+<BaseLayout
+  title="Free LAT Mock Test — Full-Length Online Practice Exams"
+  description="Take free full-length LAT mock exams with 75 questions under real timing (100 minutes), followed by detailed subject-wise analytics."
+  path="/mock-exam"
+>
+  <PageHero
+    eyebrow="Mock exams"
+    title="Full-length LAT mock tests"
+    description="Simulate the real exam: 75 MCQs, 100 minutes, auto-submit and a complete performance breakdown afterwards."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Mock Exam' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        mockExams.map((m) => (
+          <div class="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-soft)]">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold">{m.title}</h2>
+              <span class="rounded-full bg-brand-500/12 px-3 py-1 text-xs font-bold text-brand-700 dark:text-brand-300">Free</span>
+            </div>
+            <p class="mt-2 text-sm text-muted">{m.description}</p>
+            <div class="mt-4 flex flex-wrap gap-4 text-sm text-muted">
+              <span class="inline-flex items-center gap-1.5"><ListChecks class="size-4" /> {m.questionIds.length} questions</span>
+              <span class="inline-flex items-center gap-1.5"><Clock class="size-4" /> {m.durationMinutes} min</span>
+              <span class="inline-flex items-center gap-1.5"><Target class="size-4" /> {m.totalMarks} marks</span>
+            </div>
+            <div class="mt-5 rounded-xl bg-[var(--surface-muted)] p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-muted">Blueprint</p>
+              <div class="mt-2 flex flex-wrap gap-2 text-xs">
+                {m.blueprint.map((b) => <span class="rounded-full bg-[var(--surface)] px-2.5 py-1 font-medium">{subjectName(b.subjectId)} {b.count}</span>)}
+              </div>
+            </div>
+            <a href={`/mock-exam/${m.slug}`} class="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600">
+              Start mock exam <ArrowRight class="size-4" />
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

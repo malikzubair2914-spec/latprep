@@ -1,0 +1,117 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { brand } from '@/lib/brand';
+import { Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
+---
+
+<BaseLayout
+  title="Contact LATPrep — Support & Enquiries"
+  description="Get in touch with the LATPrep team for support, feedback or partnership enquiries about our free LAT preparation platform."
+  path="/contact"
+>
+  <PageHero
+    eyebrow="Contact"
+    title="We'd love to hear from you"
+    description="Questions about the platform, feedback on a lesson or a partnership enquiry — send us a message and we'll respond."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact Us' }]}
+  />
+
+  <section class="container-page grid gap-10 py-14 lg:grid-cols-[1fr_360px]">
+    <form id="contact-form" class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <h2 class="text-lg font-bold">Send a message</h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium">Full name</span>
+          <input name="name" required class="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+        </label>
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium">Email</span>
+          <input name="email" type="email" required class="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+        </label>
+      </div>
+      <label class="mt-4 block">
+        <span class="mb-1.5 block text-sm font-medium">Subject</span>
+        <input name="subject" class="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+      </label>
+      <label class="mt-4 block">
+        <span class="mb-1.5 block text-sm font-medium">Message</span>
+        <textarea name="message" rows="5" required class="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25"></textarea>
+      </label>
+      <button type="submit" class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600">
+        <MessageSquare class="size-4" /> Send message
+      </button>
+      <p id="contact-success" class="mt-4 hidden rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
+        Thanks — your message has been received. An administrator will review it and get back to you by email.
+      </p>
+      <p id="contact-error" class="mt-4 hidden rounded-xl bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300"></p>
+    </form>
+
+    <aside class="space-y-5">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <h2 class="font-bold">Contact details</h2>
+        <ul class="mt-4 space-y-3 text-sm text-muted">
+          <li class="flex items-center gap-2"><Mail class="size-4 text-brand-500" /> <a href={`mailto:${brand.contactEmail}`} class="hover:text-brand-600">{brand.contactEmail}</a></li>
+          <li class="flex items-center gap-2"><Phone class="size-4 text-brand-500" /> {brand.contactPhone}</li>
+          <li class="flex items-center gap-2"><MapPin class="size-4 text-brand-500" /> {brand.address}</li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-6 text-sm text-muted">
+        <p class="font-semibold text-[color:var(--text)]">Before you write</p>
+        <p class="mt-2">For exam dates, fees and official rules, please confirm with HEC — {brand.name} is an independent study platform and is not affiliated with HEC.</p>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>
+
+<script>
+  import { submitEnquiry } from '@/lib/api';
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const success = document.getElementById('contact-success');
+  const errorEl = document.getElementById('contact-error');
+  const submitBtn = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    success?.classList.add('hidden');
+    errorEl?.classList.add('hidden');
+
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get('name') ?? ''),
+      email: String(fd.get('email') ?? ''),
+      subject: String(fd.get('subject') ?? ''),
+      message: String(fd.get('message') ?? ''),
+    };
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.label = submitBtn.textContent ?? '';
+      submitBtn.textContent = 'Sending…';
+    }
+
+    try {
+      const result = await submitEnquiry(payload);
+      if (!result.ok) {
+        if (errorEl) {
+          errorEl.textContent = result.error ?? 'Something went wrong. Please try again.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+      form.reset();
+      success?.classList.remove('hidden');
+    } catch {
+      if (errorEl) {
+        errorEl.textContent = 'Network error — please try again in a moment.';
+        errorEl.classList.remove('hidden');
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitBtn.dataset.label || 'Send message';
+      }
+    }
+  });
+</script>

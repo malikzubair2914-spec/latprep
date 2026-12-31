@@ -1,0 +1,77 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { essays, getEssayBySlug } from '@/lib/data/written';
+import { ArrowLeft, Clock, ListOrdered } from 'lucide-react';
+
+export function getStaticPaths() {
+  return essays.map((e) => ({ params: { slug: e.slug } }));
+}
+
+const { slug } = Astro.params;
+const essay = getEssayBySlug(slug!);
+if (!essay) return Astro.redirect('/essays');
+
+const isUrdu = essay.language === 'Urdu';
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: essay.title,
+  inLanguage: isUrdu ? 'ur' : 'en-PK',
+  articleSection: essay.category,
+  author: { '@type': 'Organization', name: 'LATPrep' },
+};
+---
+
+<BaseLayout
+  title={`${essay.title} — LAT Essay (Model Answer)`}
+  description={`${essay.introduction.slice(0, 150)}… LAT essay model answer with outline, structure and examiner tips.`}
+  path={`/essays/${essay.slug}`}
+  type="article"
+  jsonLd={[articleSchema]}
+>
+  <article class="container-page grid gap-10 py-12 lg:grid-cols-[1fr_300px]">
+    <div>
+      <a href="/essays" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 dark:text-brand-400">
+        <ArrowLeft class="size-4" /> All essays
+      </a>
+      <div class="mt-4 flex items-center gap-2 text-xs">
+        <span class="rounded-full bg-brand-500/12 px-2.5 py-0.5 font-semibold text-brand-700 dark:text-brand-300">{essay.category}</span>
+        <span class="rounded-full bg-ink-500/8 px-2.5 py-0.5 font-semibold text-muted">{essay.language}</span>
+        <span class="rounded-full bg-ink-500/8 px-2.5 py-0.5 font-semibold text-muted">{essay.level}</span>
+      </div>
+      <h1 class:list={['mt-3 text-3xl font-extrabold sm:text-4xl', isUrdu && 'urdu text-right']}>{essay.title}</h1>
+      <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-muted"><Clock class="size-4" /> {essay.readMinutes} min read</p>
+
+      <div class="prose-lp mt-8">
+        <h2>Outline</h2>
+        <ol>
+          {essay.outline.map((o) => <li>{o}</li>)}
+        </ol>
+        <h2>Introduction</h2>
+        <p class:list={[isUrdu && 'urdu']}>{essay.introduction}</p>
+        {essay.sections.map((sec) => (
+          <>
+            <h2 class:list={[isUrdu && 'urdu text-right']}>{sec.heading}</h2>
+            <p class:list={[isUrdu && 'urdu']}>{sec.body}</p>
+          </>
+        ))}
+        <h2>Conclusion</h2>
+        <p class:list={[isUrdu && 'urdu']}>{essay.conclusion}</p>
+      </div>
+    </div>
+
+    <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+      {essay.modelAnswer && (
+        <div class="rounded-2xl border-l-4 border-gold-500 bg-gold-500/8 p-5 text-sm">
+          <p class="inline-flex items-center gap-1.5 font-bold text-gold-800 dark:text-gold-300"><ListOrdered class="size-4" /> Examiner's note</p>
+          <p class="mt-2 text-muted">{essay.modelAnswer}</p>
+        </div>
+      )}
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-5">
+        <p class="font-bold">The written section</p>
+        <p class="mt-2 text-sm text-muted">The essay and personal statement together carry 25 of the LAT's 100 marks. Practise writing to a clear structure and a time limit.</p>
+        <a href="/personal-statements" class="mt-3 inline-flex text-sm font-semibold text-brand-600 dark:text-brand-400">Personal statement guide →</a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { latUpdates, getUpdateBySlug } from '@/lib/data/misc';
+import { ArrowLeft } from 'lucide-react';
+
+export function getStaticPaths() {
+  return latUpdates.map((u) => ({ params: { slug: u.slug } }));
+}
+
+const { slug } = Astro.params;
+const update = getUpdateBySlug(slug!);
+if (!update) return Astro.redirect('/updates');
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: update.title,
+  datePublished: update.date,
+  dateModified: update.date,
+  articleSection: update.category,
+  author: { '@type': 'Organization', name: 'LATPrep' },
+};
+---
+
+<BaseLayout
+  title={`${update.title} — LAT Update`}
+  description={update.excerpt}
+  path={`/updates/${update.slug}`}
+  type="article"
+  publishedTime={update.date}
+  modifiedTime={update.date}
+  jsonLd={[articleSchema]}
+>
+  <article class="container-page mx-auto max-w-3xl py-12">
+    <a href="/updates" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 dark:text-brand-400">
+      <ArrowLeft class="size-4" /> All updates
+    </a>
+    <div class="mt-4 flex items-center gap-2 text-xs text-muted">
+      <span class="rounded-full bg-brand-500/12 px-2.5 py-0.5 font-semibold text-brand-700 dark:text-brand-300">{update.category}</span>
+      <time datetime={update.date}>{update.date}</time>
+    </div>
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{update.title}</h1>
+    <div class="prose-lp mt-8">
+      {update.body.map((p) => <p>{p}</p>)}
+    </div>
+    <p class="mt-8 rounded-xl bg-[var(--surface-muted)] p-4 text-xs text-muted">
+      This summary is provided for study planning only and is not affiliated with HEC. Always verify official LAT dates, fees and rules on the HEC website.
+    </p>
+  </article>
+</BaseLayout>

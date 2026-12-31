@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import { personalStatements } from '@/lib/data/written';
+import { ArrowRight, Clock, Target } from 'lucide-react';
+---
+
+<BaseLayout
+  title="LAT Personal Statement Guide — Structure & Samples"
+  description="Write a strong LAT personal statement with a proven framework, guided steps, sample text and editing tips for the written section."
+  path="/personal-statements"
+>
+  <PageHero
+    eyebrow="Written preparation"
+    title="Personal statement guides"
+    description="A repeatable structure, worked samples and editing rules so your personal statement reads as specific, honest and compelling."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Personal Statements' }]}
+  />
+
+  <section class="container-page py-14">
+    <div class="grid gap-5 sm:grid-cols-2">
+      {
+        personalStatements.map((p) => (
+          <a
+            href={`/personal-statements/${p.slug}`}
+            class="group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"
+          >
+            <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-700 dark:text-gold-300">
+              <Target class="size-3.5" /> {p.focus}
+            </span>
+            <h2 class="mt-3 text-lg font-bold group-hover:text-brand-600">{p.title}</h2>
+            <p class="mt-2 flex-1 text-sm text-muted">{p.sample}</p>
+            <div class="mt-4 flex items-center gap-4 text-xs text-muted">
+              <span class="inline-flex items-center gap-1.5"><Clock class="size-4" /> {p.readMinutes} min read</span>
+              <span>~{p.wordCount} words</span>
+            </div>
+            <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition group-hover:gap-2 dark:text-brand-400">
+              Open guide <ArrowRight class="size-4" />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
